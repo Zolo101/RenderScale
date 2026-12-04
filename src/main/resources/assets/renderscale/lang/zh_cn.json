@@ -36,7 +36,7 @@
   "text.autoconfig.renderscale.category.default": "常规",
   "text.autoconfig.renderscale.category.advanced": "高级",
   "text.autoconfig.renderscale.category.dynamic": "动态缩放",
-  "text.autoconfig.renderscale.category.dynamic.unavailable": "Dynamic scaling is unavailable while shaders are enabled due to issues with stuttering.",
+  "text.autoconfig.renderscale.category.dynamic.unavailable": "由于存在卡顿问题，启用光影时动态缩放功能不可用。",
   "text.autoconfig.renderscale.category.iris": "着色器",
   "key.category.renderscale.category": "RenderScale",
   "key.renderscale.category": "RenderScale",
