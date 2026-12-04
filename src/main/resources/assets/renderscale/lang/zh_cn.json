@@ -23,7 +23,7 @@
   "text.autoconfig.renderscale.option.sharpeningMode.@Tooltip": "对最终图像进行锐化处理。具体效果取决于你的个人喜好！",
   "text.autoconfig.renderscale.option.sharpeningMode.OFF": "关闭",
   "text.autoconfig.renderscale.option.sharpeningMode.RCAS": "RCAS",
-  "text.autoconfig.renderscale.option.sharpeningMode.RCAS_DENOISE": "RCAS (降噪)",
+  "text.autoconfig.renderscale.option.sharpeningMode.RCAS_DENOISE": "RCAS（降噪）",
   "text.autoconfig.renderscale.option.sharpeningStrength": "锐化强度",
   "text.autoconfig.renderscale.option.sharpeningStrength.@Tooltip": "控制锐化效果的强度。",
   "text.autoconfig.renderscale.option.forceBilinear": "强制双线性采样",
