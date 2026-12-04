@@ -19,6 +19,7 @@ import java.util.Optional;
 
 @Config(name = "renderscale")
 public class RenderScaleConfig implements ConfigData {
+    @ConfigEntry.Gui.Tooltip()
     public float scale = 1.0f;
 
     @ConfigEntry.Category("dynamic")
@@ -110,6 +111,7 @@ public class RenderScaleConfig implements ConfigData {
     //?}
 
     @ConfigEntry.Category("advanced")
+    @ConfigEntry.Gui.Tooltip()
     public boolean forceBilinear = false;
 
     //? >=1.21.11 || 1.20.1 || 1.21.1 {
