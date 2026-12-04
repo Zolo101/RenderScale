@@ -41,10 +41,10 @@
   "key.category.renderscale.category": "RenderScale",
   "key.renderscale.category": "RenderScale",
   "key.renderscale.options": "打开设置",
-  "text.autoconfig.renderscale.option.aggressionLevel": "Aggression",
+  "text.autoconfig.renderscale.option.aggressionLevel": "调整速度",
   "text.autoconfig.renderscale.option.aggressionLevel.@Tooltip": "How quickly resolution changes (Note: Resolution only changes when the camera moves!).",
-  "text.autoconfig.renderscale.option.aggressionLevel.CALM": "Calm",
-  "text.autoconfig.renderscale.option.aggressionLevel.NORMAL": "Normal",
-  "text.autoconfig.renderscale.option.aggressionLevel.AGGRESSIVE": "Aggressive",
-  "text.autoconfig.renderscale.option.aggressionLevel.EXTREME": "Extreme"
+  "text.autoconfig.renderscale.option.aggressionLevel.CALM": "平缓",
+  "text.autoconfig.renderscale.option.aggressionLevel.NORMAL": "标准",
+  "text.autoconfig.renderscale.option.aggressionLevel.AGGRESSIVE": "快速",
+  "text.autoconfig.renderscale.option.aggressionLevel.EXTREME": "极快"
 }
