@@ -27,7 +27,7 @@
   "text.autoconfig.renderscale.option.sharpeningStrength": "锐化强度",
   "text.autoconfig.renderscale.option.sharpeningStrength.@Tooltip": "控制锐化效果的强度。",
   "text.autoconfig.renderscale.option.forceBilinear": "强制双线性采样",
-  "text.autoconfig.renderscale.option.forceBilinear.@Tooltip": "当缩放倍率低于 100% 时强制使用双线性采样。",
+  "text.autoconfig.renderscale.option.forceBilinear.@Tooltip": "当缩放倍率低于 100% 时强制使用双线性上采样。",
   "text.autoconfig.renderscale.option.irisScale": "着色器缩放倍率",
   "text.autoconfig.renderscale.option.irisScale.sodium": "着色器缩放倍率",
   "text.autoconfig.renderscale.option.irisScale.@Tooltip.sodium": "启用着色器时使用的缩放倍率。",
