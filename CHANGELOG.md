@@ -2,13 +2,15 @@
 
 26.4 Support
 
+Thank you to KSSJW for providing Simplified Chinese translations!
+
 ## Fixes
 
 None
 
 ## Changes
- 
-- For 2.0 release, FSR 1 upscaling, Rotated Grid and Sparse Grid downsampling will be on all supported versions.
+
+None
 
 ## Known Issues
 
