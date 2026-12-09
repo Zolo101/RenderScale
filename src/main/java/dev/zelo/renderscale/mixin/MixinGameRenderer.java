@@ -32,10 +32,20 @@ public abstract class MixinGameRenderer {
     @Unique private int renderScale$guiScale;
     //?}
 
-    //? 1.20.1 || 1.21.1 {
-    /*@Inject(method = {"reloadShaders", "close"}, at = @At("HEAD"))
+    //? <=1.21.4 {
+    /*//? <=1.21.1 {
+    /^@Inject(method = {"reloadShaders", "close"}, at = @At("HEAD"))
+    ^///?} else
+    @Inject(method = "close", at = @At("HEAD"))
     private void renderScale$closeLegacyShaders(CallbackInfo callbackInfo) {
         if (RenderScale.getInstance() != null) RenderScale.getInstance().legacyFsr.close();
+    }
+    *///?}
+
+    //? >=1.21.5 && <1.21.11 {
+    /*@Inject(method = "close", at = @At("HEAD"))
+    private void renderScale$closeFullscreenResources(CallbackInfo callbackInfo) {
+        if (RenderScale.getInstance() != null) RenderScale.getInstance().closeFullscreenResources();
     }
     *///?}
 
@@ -45,6 +55,13 @@ public abstract class MixinGameRenderer {
             RenderScale.getInstance().updateDynamicScale();
         }
     }
+
+    //? >=1.21.3 && <1.21.11 {
+    /*@Inject(method = "render", at = @At("RETURN"))
+    private void renderScale$filterTest(CallbackInfo callbackInfo) {
+        dev.zelo.renderscale.gametest.FilterTestRunner.frameRendered();
+    }
+    *///?}
 
     //? <1.21.4 {
     /*@Inject(method = "render", at = @At("RETURN"))

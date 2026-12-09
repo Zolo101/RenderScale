@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[3] / "src/main/resources/assets/rendersc
 def expand_imports(source, legacy=False):
     def include(match):
         if match[1] == "minecraft:globals.glsl":
-            return "uniform vec2 ScreenSize;" if legacy else "layout(std140, binding=0) uniform Globals { vec2 ScreenSize; };"
+            return "uniform vec2 ScreenSize;" if legacy else "layout(std140) uniform Globals { vec2 ScreenSize; };"
         included = (ROOT / "include" / match[1].split(":")[1]).read_text()
         # RenderPearl rewrites moj_import and shader interfaces only in the root source.
         assert "#moj_import" not in included, match[1]
@@ -58,13 +58,15 @@ def main():
     for tool in ("glslangValidator", "spirv-dis", "spirv-val"):
         if not shutil.which(tool):
             raise SystemExit(f"Missing required tool: {tool}")
-    variants = [("easu", None, False), ("rcas", None, False)]
+    variants = [(shader, None, False) for shader in ("easu", "rcas", "rgss", "sgss", "blit")]
     variants += [("rcas", strength, denoise)
                  for strength in (0.0, 0.5, 1.0) for denoise in (False, True)]
     with tempfile.TemporaryDirectory(prefix="renderscale-fsr-") as directory:
         check_legacy_shaders(directory)
         for shader, strength, denoise in variants:
             for precision, extension in (("fp32", 0), ("fp16-ext", 1), ("fp16-amd", 2)):
+                if extension and shader not in ("easu", "rcas"):
+                    continue
                 for explicit_gather in (False, True):
                     label = f"{shader}-{precision}-{'explicit' if explicit_gather else 'native'}"
                     if strength is not None:

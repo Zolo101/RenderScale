@@ -12,6 +12,7 @@ run/
 # Debug stuff
 scripts/
 run-gametest/
+run-filtertest/
 gametest-screenshots/
 test-artifacts/
 

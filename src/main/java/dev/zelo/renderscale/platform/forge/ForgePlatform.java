@@ -18,11 +18,6 @@ public class ForgePlatform implements Platform {
 		return ModLoader.FORGE;
 	}
 
-//	@Override
-//	public String mcVersion() {
-//		return "";
-//	}
-
 	@Override
 	public boolean isDevelopmentEnvironment() {
 		return !FMLLoader.isProduction();

@@ -7,9 +7,6 @@ stonecutter {
     val (version, loader) = current.project.split('-', limit = 2)
     properties.tags(version, loader)
 
-    // TODO: Do we need this...??
-
-    // Match the Minecraft type only, preserving names such as Embeddium's OptionIdentifier.
     replacements.regex(current.parsed >= "1.21.11") {
         replace("""\bResourceLocation\b""", "Identifier", """\bIdentifier\b""", "ResourceLocation")
     }
@@ -70,6 +67,14 @@ neoForge {
     }
 
     runs {
+        if (sc.eval(sc.current.version, ">=1.21.3") && sc.eval(sc.current.version, "<1.21.11")) {
+            register("clientFilterTest") {
+                client()
+                gameDirectory = file("run-filtertest/")
+                jvmArgument("-Drenderscale.filtertest")
+                jvmArgument("-Xmx2G")
+            }
+        }
         register("client") {
             client()
             gameDirectory = file("run/")

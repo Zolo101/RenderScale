@@ -17,12 +17,6 @@ public class FabricPlatform implements Platform {
 		return ModLoader.FABRIC;
 	}
 
-    // 0.17+ fabric loader required
-//	@Override
-//	public String mcVersion() {
-//		return FabricLoader.getInstance().getRawGameVersion();
-//	}
-
 	@Override
 	public boolean isDevelopmentEnvironment() {
 		return FabricLoader.getInstance().isDevelopmentEnvironment();

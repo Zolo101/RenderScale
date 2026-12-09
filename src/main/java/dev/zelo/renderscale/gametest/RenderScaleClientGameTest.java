@@ -23,6 +23,10 @@ public class RenderScaleClientGameTest implements FabricClientGameTest {
             return;
         }
         //?}
+        //? <=1.21.4
+        //context.runOnClient(client -> LegacyFsrTest.verify());
+        //? >=1.21.5 && <1.21.11
+        //context.runOnClient(client -> PipelineFilterTest.verify());
         try (TestSingleplayerContext singleplayer = context.worldBuilder().create()) {
             //? >=26.3 {
             singleplayer.getConnection().waitForChunksRender();
@@ -55,7 +59,7 @@ public class RenderScaleClientGameTest implements FabricClientGameTest {
             Path scaledShot = context.takeScreenshot("renderscale_scaled");
 
             ScreenshotVerifier.verifyScaling(nativeShot, scaledShot);
-            //? >=26.2
+            //? >=1.21.5
             verifyFilters(context, nativeShot);
             verifyDynamicScale(context);
             //? >=26.3
@@ -91,7 +95,7 @@ public class RenderScaleClientGameTest implements FabricClientGameTest {
     }
     //?}
 
-    //? >=26.2 {
+    //? >=1.21.5 {
     private static void verifyFilters(ClientGameTestContext context, Path nativeShot) {
         try {
             setRenderScale(context, TEST_SCALE);

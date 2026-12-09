@@ -63,6 +63,15 @@ loom {
         programArgs("--username=Dev")
         configName = "Fabric Client"
     }
+    if (sc.eval(sc.current.version, ">=1.21.3") && sc.eval(sc.current.version, "<1.21.11")) {
+        runs.register("clientFilterTest") {
+            client()
+            ideConfigGenerated(false)
+            runDir = "run-filtertest/"
+            vmArg("-Drenderscale.filtertest")
+            vmArg("-Xmx2G")
+        }
+    }
     // Client Gametest API only exists for 1.21.4+; older versions use the custom
     // autotest driver (RenderScaleAutoTest) which replicates the same test
     if (sc.eval(sc.current.version, ">=1.21.4")) {

@@ -1,4 +1,4 @@
-//? 1.20.1 || 1.21.1 {
+//? <=1.21.4 {
 /*package dev.zelo.renderscale.render;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
@@ -18,7 +18,7 @@ import java.util.Map;
 
 import static org.lwjgl.opengl.GL33C.*;
 
-/^** FSR, grid downsampling and sharpening for the framebuffer renderer used by 1.20.1 and 1.21.1. ^/
+/^** FSR, grid downsampling and sharpening for the framebuffer renderer used through 1.21.4. ^/
 public final class LegacyFsrRenderer implements AutoCloseable {
     private static final String VERTEX = """
             #version 330

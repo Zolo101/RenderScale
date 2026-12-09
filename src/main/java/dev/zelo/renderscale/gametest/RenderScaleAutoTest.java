@@ -83,7 +83,7 @@ public class RenderScaleAutoTest {
                 client.options.pauseOnLostFocus = false;
 
                 if (client.screen instanceof TitleScreen && client.getOverlay() == null) {
-                    //? 1.20.1 || 1.21.1 {
+                    //? <=1.21.4 {
                     /^LegacyFsrTest.verify();
                     if (Boolean.getBoolean("renderscale.fsrtest")) {
                         pass(client);

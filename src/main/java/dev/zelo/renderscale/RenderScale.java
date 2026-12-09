@@ -1,21 +1,21 @@
 package dev.zelo.renderscale;
 
-//~ if >=26.3 'bindTexture' -> 'setUniform' {
+//~ if >=26.3 'bindTexture("InSampler",' -> 'setUniform("InSampler",' {
 
 import com.mojang.blaze3d.pipeline.MainTarget;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 
-//? >= 1.21.11 {
+//? >= 1.21.5 {
 //? >=26.3 {
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 //?} else
 //import com.mojang.blaze3d.pipeline.RenderPipeline;
 
-//? 1.21.11
+//? >=1.21.5 && <26.1
 //import com.mojang.blaze3d.platform.DepthTestFunction;
 
-//? <26.3
+//? >=1.21.6 && <26.3
 //import static net.minecraft.client.renderer.RenderPipelines.GLOBALS_SNIPPET;
 //?}
 import com.mojang.blaze3d.platform.Window;
@@ -77,10 +77,6 @@ import java.util.Optional;
 
 //?}
 
-// This class is part of the common project meaning it is shared between all supported loaders. Code written here can only
-// import and access the vanilla codebase, libraries used by vanilla, and optionally third party libraries that provide
-// common compatible binaries. This means common code can not directly use loader specific concepts such as Forge events
-// however it will be compatible with all supported mod loaders.
 public class RenderScale {
     private static Minecraft client = Minecraft.getInstance();
 
@@ -95,7 +91,7 @@ public class RenderScale {
     @Nullable
     private RenderTarget intermediateTarget;
 
-    //? >= 1.21.11 {
+    //? >= 1.21.5 {
     public static final RenderPipeline FSR_EASU_PIPELINE = createFsrPipeline("easu", 0);
     public static final RenderPipeline FSR_RCAS_PIPELINE = createFsrPipeline("rcas", 0);
 
@@ -187,6 +183,9 @@ public class RenderScale {
         }
     }
 
+    //? <1.21.11
+    //private static final RenderPipeline BLIT_PIPELINE = fullscreenPipeline("pipeline/blit", "core/blit");
+
     public static RenderPipeline RGSS_PIPELINE =
             fullscreenPipeline("pipeline/rgss", "core/rgss");
 
@@ -201,19 +200,27 @@ public class RenderScale {
         //? >=26.3 {
         return RenderPipeline.builder().withBindGroupLayout(BindGroupLayouts.GLOBALS)
             .withColorTargetState(ColorTargetState.DEFAULT)
-        //?} else
-        //return RenderPipeline.builder(GLOBALS_SNIPPET)
+        //?} else if >=1.21.6 {
+        /*return RenderPipeline.builder(GLOBALS_SNIPPET)
+        *///?} else
+        //return RenderPipeline.builder().withUniform("RenderScaleOutputSize", com.mojang.blaze3d.shaders.UniformType.VEC2)
             .withLocation(Identifier.fromNamespaceAndPath("renderscale", location))
+            //? >=1.21.9 {
             .withVertexShader("core/screenquad")
+            //?} else
+            //.withVertexShader("core/blit_screen")
             .withFragmentShader(Identifier.fromNamespaceAndPath("renderscale", fragment))
             //? <= 26.1 {
-                /*//? 1.21.11 {
+                /*//? >=1.21.5 && <26.1 {
             /^.withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
             .withDepthWrite(false)
 
                 ^///?}
                 .withSampler("InSampler")
+                //? >=1.21.9 {
                 .withVertexFormat(DefaultVertexFormat.EMPTY, VertexFormat.Mode.TRIANGLES)
+                //?} else
+                //.withVertexFormat(DefaultVertexFormat.BLIT_SCREEN, VertexFormat.Mode.QUADS)
                 *///?} else {
 
             .withBindGroupLayout(BindGroupLayouts.IN_SAMPLER)
@@ -226,9 +233,9 @@ public class RenderScale {
         return fullscreenBuilder(location, fragment).build();
     }
 
-    // Sharpening pipelines: no supported version family exposes a float
-    // uniform setter on a render pass, so the blend factor is a shader
-    // define and each (strength preset, noise mode) pair gets its own
+    // Sharpening pipelines: newer versions have no float uniform setter,
+    // so all pipeline versions use a shader define for the blend factor.
+    // Each (strength preset, noise mode) pair gets its own
     // pipeline, built lazily on the render thread. The strength control
     // stores the same 5% presets, so this array is the whole domain
     // (21 presets x 2 noise modes).
@@ -250,7 +257,7 @@ public class RenderScale {
     //?}
 
 
-    //? 1.20.1 || 1.21.1
+    //? <=1.21.4
     //public final dev.zelo.renderscale.render.LegacyFsrRenderer legacyFsr = new dev.zelo.renderscale.render.LegacyFsrRenderer();
 
     private static RenderScale instance;
@@ -344,7 +351,6 @@ public class RenderScale {
 
 
         if (renderTarget == null) {
-//            renderTarget = new TextureTarget("RenderScale", scaledWidth, scaledHeight, true);
             renderTarget = new MainTarget(scaledWidth, scaledHeight);
         }
 
@@ -357,37 +363,18 @@ public class RenderScale {
 
         if (shouldScale) {
             setClientRenderTarget(renderTarget);
-
-//            RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(renderTarget.getDepthTexture(), 1.0);
-//            RenderSystem.getDevice().createCommandEncoder().clearColorTexture(renderTarget.getColorTexture(), 0);
         } else {
             try {
                 setClientRenderTarget(clientRenderTarget);
-
-//                RenderSystem.getDevice().createCommandEncoder().copyTextureToTexture(renderTarget.getColorTexture(), clientRenderTarget.getColorTexture(), 0, 0, 0, 0, 0, scaledWidth, scaledHeight);
-
-                  //? >= 1.21.5 && < 1.21.11 {
-                /*((GICommandEncoderThing) RenderSystem.getDevice().createCommandEncoder()).renderScale$copyAndResizeTexture(
-                        renderTarget.getColorTexture(), clientRenderTarget.getColorTexture(),
-                        0, 0, 0, 0, 0,
-                        renderTarget.width, renderTarget.height,
-                        width, height, false
-                );
-                ((GICommandEncoderThing) RenderSystem.getDevice().createCommandEncoder()).renderScale$copyAndResizeTexture(
+                blitAndBlendToTexture(renderTarget, clientRenderTarget, getConfig().getFilter() ? FilterMode.LINEAR : FilterMode.NEAREST);
+                //? <1.21.11 {
+                /*GICommandEncoderThing.get().renderScale$copyAndResizeTexture(
                         renderTarget.getDepthTexture(), clientRenderTarget.getDepthTexture(),
                         0, 0, 0, 0, 0,
                         renderTarget.width, renderTarget.height,
                         width, height, true
                 );
-                  //~ if 1.21.5 && fabric 'getColorTextureView' -> 'getColorTexture'
-                  clientRenderTarget.blitAndBlendToTexture(renderTarget.getColorTextureView());
-                  *///?} else
-                blitAndBlendToTexture(renderTarget, clientRenderTarget, CONFIG.getConfig().getFilter() ? FilterMode.LINEAR : FilterMode.NEAREST);
-//                blitAndBlendToTexture(renderTarget, clientRenderTarget, FilterMode.LINEAR);
-//                //?}
-//                renderTarget.blitAndBlendToTexture(clientRenderTarget.getColorTextureView());
-//                clientRenderTarget.copyDepthFrom(renderTarget);
-//                renderTarget.blitToScreen();
+                *///?}
             } catch (Exception e) {
                 Constants.LOG.error("Error copying texture", e);
             }
@@ -430,20 +417,25 @@ public class RenderScale {
             /^client.getMainRenderTarget().bindWrite(true);
             ^///?}
 
-            //? <= 1.21.4 {
-            /^//? <= 1.21.1 {
-            /^¹// TODO: Forced to do this because of sodium + kubejs... does this affect macOS users?
             if (!legacyFsr.blit(renderTarget, clientRenderTarget, getConfig())) {
                 renderTarget.setFilterMode(getConfig().getFilter()
                         ? org.lwjgl.opengl.GL11.GL_LINEAR : org.lwjgl.opengl.GL11.GL_NEAREST);
+                //? <=1.21.1 {
+                /^// Keep the explicit blended copy for the Sodium/KubeJS compatibility path.
                 renderTarget.blitToScreen(window.getWidth(), window.getHeight(), false);
+                ^///?} else {
+                // Vanilla's framebuffer blit hardcodes nearest-neighbour filtering
+                // in 1.21.3/4, regardless of the source texture's filter mode.
+                com.mojang.blaze3d.platform.GlStateManager._glBindFramebuffer(
+                        org.lwjgl.opengl.GL30.GL_READ_FRAMEBUFFER, renderTarget.frameBufferId);
+                com.mojang.blaze3d.platform.GlStateManager._glBlitFrameBuffer(
+                        0, 0, renderTarget.width, renderTarget.height, 0, 0, window.getWidth(), window.getHeight(),
+                        org.lwjgl.opengl.GL11.GL_COLOR_BUFFER_BIT, getConfig().getFilter()
+                                ? org.lwjgl.opengl.GL11.GL_LINEAR : org.lwjgl.opengl.GL11.GL_NEAREST);
+                com.mojang.blaze3d.platform.GlStateManager._glBindFramebuffer(
+                        org.lwjgl.opengl.GL30.GL_READ_FRAMEBUFFER, clientRenderTarget.frameBufferId);
+                //?}
             }
-            ¹^///?} else {
-            renderTarget.blitToScreen(window.getWidth(), window.getHeight());
-            //?}
-            ^///?} else {
-            renderTarget.blitAndBlendToScreen(window.getWidth(), window.getHeight());
-            //?}
         }
         *///?}
         profiler.pop();
@@ -473,21 +465,20 @@ public class RenderScale {
                     (double) renderTarget.height / clientRenderTarget.height);
         }
         String direction = downsampling ? "Downsampling" : upsampling ? "Upsampling" : "Native";
-        //? 1.20.1 || 1.21.1 {
+        //? <=1.21.4 {
         /*if (getConfig().fsr && !downsampling && !legacyFsr.isFailed()) {
             return direction + ", FSR1 " + legacyFsr.precision();
         }
         *///?}
         // Match the blit pass: FSR also runs at native resolution, but not when downsampling.
-        //? >= 1.21.11 {
+        //? >= 1.21.5 {
         if (getConfig().fsr && !downsampling) {
             return direction + ", FSR1 " + (fsrEasuPipeline == FSR_EASU_PIPELINE ? "FP32" : "FP16");
         }
         //?}
-        //? >=1.21.11 || 1.20.1 || 1.21.1 {
         // Both dimensions must be larger, matching the grid-filter blit path.
         if (scale > 1.0
-                //? 1.20.1 || 1.21.1
+                //? <=1.21.4
                 //&& !legacyFsr.isFailed()
         ) {
             var samplingFilter = getConfig().getDownscaleFilter().resolve(scale);
@@ -496,7 +487,6 @@ public class RenderScale {
                 return direction + ", " + samplingFilter.name();
             }
         }
-        //?}
         return direction + (getConfig().getFilter() ? ", Linear" : ", Nearest");
     }
 
@@ -567,10 +557,6 @@ public class RenderScale {
         *///?}
     }
 
-    public void resizeMinecraftRenderTargetSize() {
-//        resize(client.levelRenderer.entityOutlineTarget());
-    }
-
     public int clamp(int number, int min, int max) {
         return Math.max(min, Math.min(number, max));
     }
@@ -598,21 +584,14 @@ public class RenderScale {
         //?} else {
         /*renderTarget.resize(scaledWidth, scaledHeight, true);
         *///?}
-//        //? >= 1.21.6 {
-//        //?} else {
-//        /*renderTarget.resize(scaledWidth, scaledHeight);
-//        *///?}
 
         shouldScale = prev;
     }
 
-    //? >= 1.21.11 {
+    //? >= 1.21.5 {
     public void blitAndBlendToTexture(final RenderTarget input, final RenderTarget output, final FilterMode filter) {
         RenderSystem.assertOnRenderThread();
 
-        //? < 1.21.11 {
-        /*try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Blit render target", output.getColorTextureView(), OptionalInt.empty())) {
-         *///? } else
         if (getConfig().fsr && input.width <= output.width && input.height <= output.height) {
             selectFsrPipelines();
             RenderTarget intermediate = ensureIntermediateTarget(output.width, output.height);
@@ -620,16 +599,12 @@ public class RenderScale {
             fullscreenPass("FSR: RCAS", fsrRcasPipeline, output, intermediate, filter);
         } else if (input.width > output.width && input.height > output.height
                 && getConfig().getDownscaleFilter() != RenderScaleConfig.DownscaleFilter.BILINEAR) {
-            // Supersampling: the render target is larger than the output, so downscale
-            // with a fixed rotated/sparse grid filter instead of a single bilinear fetch.
-            // Auto follows the actual render-target ratio; explicit filters override it.
+            // 1st pass, Supersampling
             double ratio = Math.min((double) input.width / output.width, (double) input.height / output.height);
             RenderPipeline pipeline = getConfig().getDownscaleFilter().resolve(ratio) == RenderScaleConfig.DownscaleFilter.SGSS
                     ? SGSS_PIPELINE : RGSS_PIPELINE;
             String passName = pipeline == SGSS_PIPELINE ? "SGSS downsample" : "RGSS downsample";
-            // Sharpening runs as a second pass over an output-sized intermediate.
-            // Off (or 0%) resolves straight to the output, keeping the current
-            // single-pass behaviour and skipping all sharpening work.
+            // 2nd pass, Sharpening
             float blend = getConfig().getSharpeningBlend();
             boolean sharpen = getConfig().getSharpeningMode() != RenderScaleConfig.SharpeningMode.OFF && blend > 0.0f;
             if (sharpen) {
@@ -643,17 +618,14 @@ public class RenderScale {
             }
         } else {
             // Tracy blit is weird because I believe it's technically a debug pass.
-            // However, it looks exactly the same as vanilla, so I'm assuming it's fine.
+            // However, it looks exactly the same as vanilla, so it's probably fine.
+            //? >=1.21.11 {
             fullscreenPass("Blit render target", RenderPipelines.TRACY_BLIT, output, input, filter);
+            //?} else
+            //fullscreenPass("Blit render target", BLIT_PIPELINE, output, input, filter);
         }
 
-        // copying depth doesn't seem to do anything?
-//        try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Blit render target", output.getDepthTextureView(), OptionalInt.empty())) {
-////            renderPass.setPipeline(RenderPipelines.FOG_SNIPPET);
-//            RenderSystem.bindDefaultUniforms(renderPass);
-//            renderPass.setUniform("InSampler2", input.getDepthTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
-//            renderPass.draw(0, 3);
-//        }
+
     }
 
     // Output-sized lazily created/resize intermediate, shared by the FSR EASU
@@ -669,15 +641,83 @@ public class RenderScale {
         return intermediateTarget;
     }
 
-    private static void fullscreenPass(String name, RenderPipeline pipeline, RenderTarget output, RenderTarget input, FilterMode filter) {
+    //? >=1.21.6 && <1.21.11 {
+    /*private com.mojang.blaze3d.buffers.GpuBuffer fullscreenGlobals;
+    private int fullscreenWidth, fullscreenHeight;
+
+    private com.mojang.blaze3d.buffers.GpuBuffer fullscreenGlobals(int width, int height) {
+        if (fullscreenGlobals == null || fullscreenWidth != width || fullscreenHeight != height) {
+            if (fullscreenGlobals != null) fullscreenGlobals.close();
+            try (var stack = org.lwjgl.system.MemoryStack.stackPush()) {
+                // Match the std140 Globals layout; these shaders only read ScreenSize.
+                var data = stack.calloc(32);
+                data.putFloat(0, width).putFloat(4, height);
+                fullscreenGlobals = RenderSystem.getDevice().createBuffer(() -> "RenderScale output size",
+                        com.mojang.blaze3d.buffers.GpuBuffer.USAGE_UNIFORM, data);
+            }
+            fullscreenWidth = width;
+            fullscreenHeight = height;
+        }
+        return fullscreenGlobals;
+    }
+    *///?}
+
+    //? <1.21.11 {
+    /*public void closeFullscreenResources() {
+        if (intermediateTarget != null) {
+            intermediateTarget.destroyBuffers();
+            intermediateTarget = null;
+        }
+        //? >=1.21.6 {
+        if (fullscreenGlobals != null) {
+            fullscreenGlobals.close();
+            fullscreenGlobals = null;
+        }
+        //?}
+        fsrDevice = null;
+    }
+    *///?}
+
+    private void fullscreenPass(String name, RenderPipeline pipeline, RenderTarget output, RenderTarget input, FilterMode filter) {
+        //? >=1.21.6 && <1.21.11
+        //var globals = fullscreenGlobals(output.width, output.height);
+        // Before sampler objects, filtering belongs to the texture. Restore it
+        // after the pass so shader mods see the original render-target state.
+        //? <1.21.11 {
+        /*FilterMode previousFilter = input.filterMode;
+        input.setFilterMode(filter);
+        *///?}
+        //? >=1.21.6 {
         try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> name, output.getColorTextureView(), /*? > 26.1 {*/ Optional /*?} else {*/ /*OptionalInt *//*?}*/.empty())) {
+        //?} else
+        //try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(output.getColorTexture(), OptionalInt.empty())) {
             setPipeline(renderPass, pipeline);
+            //? >=1.21.11 {
             RenderSystem.bindDefaultUniforms(renderPass);
             renderPass.setUniform("InSampler", input.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(filter));
-            //? < 26.2 {
+            //?} else if >=1.21.6 {
+            /*renderPass.setUniform("Globals", globals);
+            renderPass.bindSampler("InSampler", input.getColorTextureView());
+            *///?} else {
+            /*renderPass.setUniform("RenderScaleOutputSize", (float) output.width, (float) output.height);
+            renderPass.bindSampler("InSampler", input.getColorTexture());
+            *///?}
+            //? <1.21.9 {
+            /*var indices = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
+            renderPass.setVertexBuffer(0, RenderSystem.getQuadVertexBuffer());
+            renderPass.setIndexBuffer(indices.getBuffer(6), indices.type());
+            //? >=1.21.6 {
+            renderPass.drawIndexed(0, 0, 6, 1);
+            //?} else
+            //renderPass.drawIndexed(0, 6);
+            *///?} else if <26.2 {
             /*renderPass.draw(0, 3);
-             *///?} else
+            *///?} else
             renderPass.draw(3, 1, 0, 0);
+        //? <1.21.11 {
+        /*} finally {
+            input.setFilterMode(previousFilter);
+        *///?}
         }
     }
 

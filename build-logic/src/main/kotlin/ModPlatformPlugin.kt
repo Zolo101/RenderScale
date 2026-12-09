@@ -198,7 +198,12 @@ abstract class ModPlatformPlugin @Inject constructor() : Plugin<Project> {
         }
         val javaVersionValue = "JAVA_${ctx.javaVersion.majorVersion}"
         val excluded = ctx.loader.excludedResources
+        val standaloneScreenSize = ctx.stonecutter.eval(ctx.currentMcVersion, "<=1.21.5")
+        // 1.21.5 overwrites the built-in ScreenSize uniform with the window size
+        // on every draw. Use a private uniform for our offscreen pass dimensions.
+        val screenSizeUniform = if (ctx.currentMcVersion == "1.21.5") "RenderScaleOutputSize" else "ScreenSize"
         tasks.named<ProcessResources>("processResources") {
+            inputs.property("standaloneScreenSizeUniform", if (standaloneScreenSize) screenSizeUniform else "Globals")
             dependsOn(tasks.named("stonecutterGenerate"), "kspKotlin")
             filesMatching("*.mixins.json") {
                 expand("java" to javaVersionValue)
@@ -209,10 +214,15 @@ abstract class ModPlatformPlugin @Inject constructor() : Plugin<Project> {
                     rename { "accesstransformer.cfg" }
                 }
             }
-            // Legacy FSR expands the shared shader imports itself.
-            if (ctx.stonecutter.eval(ctx.currentMcVersion, "<1.21.11")
-                && ctx.currentMcVersion !in listOf("1.20.1", "1.21.1")) {
-                exclude("assets/${ctx.modId}/shaders/**")
+            // These versions predate Globals uniform buffers and globals.glsl.
+            if (standaloneScreenSize) {
+                filesMatching("assets/${ctx.modId}/shaders/core/*.fsh") {
+                    filter { line: String ->
+                        val declaration = "uniform vec2 $screenSizeUniform;" +
+                            if (screenSizeUniform == "ScreenSize") "" else "\n#define ScreenSize $screenSizeUniform"
+                        line.replace("#moj_import <minecraft:globals.glsl>", declaration)
+                    }
+                }
             }
             // TODO: Perhaps use stonecutter to replace it
             if (ctx.stonecutter.eval(ctx.currentMcVersion, ">=26.3")) {

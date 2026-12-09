@@ -37,6 +37,8 @@ public abstract class MixinGlCommandEncoder implements GICommandEncoderThing {
                                                  int sourceX, int sourceY,
                                                  int sourceWidth, int sourceHeight,
                                                  int destWidth, int destHeight, boolean isDepth) {
+        source = GICommandEncoderThing.unwrap(source);
+        destination = GICommandEncoderThing.unwrap(destination);
         if (this.inRenderPass) {
             throw new IllegalStateException("Close the existing render pass before performing additional commands");
         } else if (mipLevel >= 0 && mipLevel < source.getMipLevels() && mipLevel < destination.getMipLevels()) {

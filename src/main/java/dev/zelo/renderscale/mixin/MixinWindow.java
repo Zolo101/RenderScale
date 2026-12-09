@@ -48,7 +48,6 @@ public abstract class MixinWindow {
         return RenderScale.getInstance() == null ? original : (int) (original * RenderScale.getInstance().getCurrentScaleFactor());
     }
 
-    // i think this has to do with mixin extras, its not mixing in this
     @Inject(method = "onFramebufferResize", at = @At("RETURN"))
     private void renderScale$onFramebufferResize(CallbackInfo ci) {
         Constants.LOG.info("Size changed to {}x{} {}x{} {}x{}",

@@ -1,4 +1,4 @@
-//? 1.20.1 || 1.21.1 {
+//? <=1.21.4 {
 /*package dev.zelo.renderscale.gametest;
 
 import com.mojang.blaze3d.pipeline.TextureTarget;
@@ -21,15 +21,27 @@ final class LegacyFsrTest {
         RenderScaleConfig config = new RenderScaleConfig();
         config.forceBilinear = true;
         config.downscaleFilter = RenderScaleConfig.DownscaleFilter.BILINEAR;
-        TextureTarget input = new TextureTarget(17, 13, false, Minecraft.ON_OSX);
-        TextureTarget output = new TextureTarget(35, 27, false, Minecraft.ON_OSX);
+        //? <=1.21.1 {
+        /^TextureTarget input = new TextureTarget(17, 13, false, Minecraft.ON_OSX);
+        ^///?} else
+        TextureTarget input = new TextureTarget(17, 13, false);
+        //? <=1.21.1 {
+        /^TextureTarget output = new TextureTarget(35, 27, false, Minecraft.ON_OSX);
+        ^///?} else
+        TextureTarget output = new TextureTarget(35, 27, false);
         try (LegacyFsrRenderer renderer = new LegacyFsrRenderer()) {
             RenderSystem.disableBlend();
             RenderSystem.disableScissor();
             RenderSystem.colorMask(true, true, true, true);
             for (int[] size : new int[][]{{17, 13, 35, 27}, {35, 27, 35, 27}, {65, 49, 33, 25}}) {
-                input.resize(size[0], size[1], Minecraft.ON_OSX);
-                output.resize(size[2], size[3], Minecraft.ON_OSX);
+                //? <=1.21.1 {
+                /^input.resize(size[0], size[1], Minecraft.ON_OSX);
+                ^///?} else
+                input.resize(size[0], size[1]);
+                //? <=1.21.1 {
+                /^output.resize(size[2], size[3], Minecraft.ON_OSX);
+                ^///?} else
+                output.resize(size[2], size[3]);
                 fill(input);
                 config.fsr = false;
                 config.sharpeningMode = RenderScaleConfig.SharpeningMode.OFF;
@@ -101,8 +113,14 @@ final class LegacyFsrTest {
             verifyGridFiltering(renderer, input, output, config);
             // Resource reloads must free the old targets/programs and allow a fresh render.
             renderer.close();
-            input.resize(51, 39, Minecraft.ON_OSX);
-            output.resize(17, 13, Minecraft.ON_OSX);
+            //? <=1.21.1 {
+            /^input.resize(51, 39, Minecraft.ON_OSX);
+            ^///?} else
+            input.resize(51, 39);
+            //? <=1.21.1 {
+            /^output.resize(17, 13, Minecraft.ON_OSX);
+            ^///?} else
+            output.resize(17, 13);
             fill(input);
             config.fsr = false;
             config.downscaleFilter = RenderScaleConfig.DownscaleFilter.AUTO;
@@ -126,8 +144,14 @@ final class LegacyFsrTest {
                                             RenderScaleConfig config) {
         for (int[] size : new int[][]{{34, 26, 17, 13}, {51, 39, 17, 13}, {68, 52, 17, 13},
                 {65, 49, 33, 25}, {51, 26, 17, 13}, {17, 13, 35, 27}, {35, 27, 35, 27}, {51, 13, 17, 13}}) {
-            input.resize(size[0], size[1], Minecraft.ON_OSX);
-            output.resize(size[2], size[3], Minecraft.ON_OSX);
+            //? <=1.21.1 {
+            /^input.resize(size[0], size[1], Minecraft.ON_OSX);
+            ^///?} else
+            input.resize(size[0], size[1]);
+            //? <=1.21.1 {
+            /^output.resize(size[2], size[3], Minecraft.ON_OSX);
+            ^///?} else
+            output.resize(size[2], size[3]);
             fill(input);
             config.fsr = false;
             config.sharpeningMode = RenderScaleConfig.SharpeningMode.OFF;
@@ -207,7 +231,10 @@ final class LegacyFsrTest {
                 require(scale.renderTarget.width == (int) (nativeWidth * factor) && scale.renderTarget.height == (int) (nativeHeight * factor),
                         "World target was not scaled");
                 RenderSystem.clearColor(0.2f, 0.4f, 0.6f, 0.0f);
-                RenderSystem.clear(GL_COLOR_BUFFER_BIT, Minecraft.ON_OSX);
+                //? <=1.21.1 {
+                /^RenderSystem.clear(GL_COLOR_BUFFER_BIT, Minecraft.ON_OSX);
+                ^///?} else
+                RenderSystem.clear(GL_COLOR_BUFFER_BIT);
                 scale.setShouldScale(false);
                 require(!scale.legacyFsr.isFailed(), "World FSR/grid presentation failed");
                 require(client.getMainRenderTarget() == nativeTarget, "Native target was not restored for the HUD");

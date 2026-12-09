@@ -18,7 +18,7 @@ Press `U` (sometimes `O`) or, use the mod menu config to control the render scal
 
 ## Other features
 
-- **FSR 1** upscaling! Currently only available on 1.20.1, 1.21.1, and 1.21.11+. There are no plans to support DLSS or FSR 2+.
+- **FSR 1** upscaling! There are no plans to support DLSS or FSR 2+.
 - **Dynamic Scaling**, tries to keep the game at your targeted FPS by continuously changing the scale while you play. 
 - **Optional sharpening** post-processing.
 

@@ -49,7 +49,6 @@ public class RenderScaleConfig implements ConfigData {
         }
     }
 
-    //? >=1.21.11 || 1.20.1 || 1.21.1 {
     public enum DownscaleFilter implements me.shedaniel.clothconfig2.gui.entries.SelectionListEntry.Translatable {
         AUTO, BILINEAR, RGSS, SGSS;
 
@@ -64,9 +63,6 @@ public class RenderScaleConfig implements ConfigData {
         }
     }
 
-    //?}
-
-    //? >=1.21.11 || 1.20.1 || 1.21.1 {
     public enum SharpeningMode implements me.shedaniel.clothconfig2.gui.entries.SelectionListEntry.Translatable {
         OFF, RCAS, RCAS_DENOISE;
 
@@ -75,15 +71,12 @@ public class RenderScaleConfig implements ConfigData {
             return "text.autoconfig.renderscale.option.sharpeningMode." + name();
         }
     }
-    //?}
 
     @Override
     public void validatePostLoad() {
         if (aggressionLevel == null) aggressionLevel = Aggression.NORMAL;
-        //? >=1.21.11 || 1.20.1 || 1.21.1 {
         if (sharpeningMode == null) sharpeningMode = SharpeningMode.OFF;
         sharpeningStrength = normalizeSharpeningStrength(sharpeningStrength);
-        //?}
     }
 
     @ConfigEntry.Category("dynamic")
@@ -92,11 +85,8 @@ public class RenderScaleConfig implements ConfigData {
 //    @ConfigEntry.BoundedDiscrete(min = 10, max = 100)
     public float minimumScale = 0.1f;
 
-    //? >=1.21.11 || 1.20.1 || 1.21.1 {
     @ConfigEntry.Gui.Tooltip()
     public boolean fsr = false;
-    //?}
-
 
 //  double UltraQuality = 1.3; // (0.77)
 //  double Quality = 1.5;      // (0.67)
@@ -112,14 +102,10 @@ public class RenderScaleConfig implements ConfigData {
     @ConfigEntry.Category("advanced")
     public boolean forceBilinear = false;
 
-    //? >=1.21.11 || 1.20.1 || 1.21.1 {
     @ConfigEntry.Category("advanced")
     @ConfigEntry.Gui.EnumHandler(option = ConfigEntry.Gui.EnumHandler.EnumDisplayOption.BUTTON)
     @ConfigEntry.Gui.Tooltip()
     public DownscaleFilter downscaleFilter = DownscaleFilter.AUTO;
-    //?}
-
-    //? >=1.21.11 || 1.20.1 || 1.21.1 {
 
     @ConfigEntry.Category("advanced")
     @ConfigEntry.Gui.EnumHandler(option = ConfigEntry.Gui.EnumHandler.EnumDisplayOption.BUTTON)
@@ -130,10 +116,8 @@ public class RenderScaleConfig implements ConfigData {
     @ConfigEntry.BoundedDiscrete(min = 0, max = 100)
     @ConfigEntry.Gui.Tooltip()
     public int sharpeningStrength = 35;
-    //?}
 
     public static ConfigHolder<RenderScaleConfig> init() {
-        // Register config
         ConfigHolder<RenderScaleConfig> holder = AutoConfig.register(RenderScaleConfig.class, JanksonConfigSerializer::new);
 
         //? if stutter {
@@ -158,10 +142,8 @@ public class RenderScaleConfig implements ConfigData {
 
         // Change resolution upon save!
         holder.registerSaveListener((manager, data) -> {
-            //? >=1.21.11 || 1.20.1 || 1.21.1 {
             // Persist the same canonical presets the renderer consumes.
             data.sharpeningStrength = normalizeSharpeningStrength(data.sharpeningStrength);
-            //?}
             RenderScale.getInstance().onResolutionChanged();
             IrisCompatibility.reloadShaders();
             return null;
@@ -186,8 +168,6 @@ public class RenderScaleConfig implements ConfigData {
         return targetFrameRate > 0 && isDynamicScaleAvailable();
     }
 
-    /**
-     * TODO: Dynamic Scale is disabled while shaders are on due to stuttering... */
     public static boolean isDynamicScaleAvailable() {
         return !IrisCompatibility.isShaderPackInUse();
     }
@@ -204,29 +184,21 @@ public class RenderScaleConfig implements ConfigData {
     public boolean getFilter() {
         double effectiveScale = RenderScale.getInstance() == null ? getScale()
                 : RenderScale.getInstance().getRenderScaleFactor();
-        //? >=1.21.11 || 1.20.1 || 1.21.1 {
         return fsr || forceBilinear || getDownscaleFilter() == DownscaleFilter.BILINEAR || effectiveScale > 1.0;
-        //?} else
-        //return forceBilinear || effectiveScale > 1.0;
     }
 
-    //? >=1.21.11 || 1.20.1 || 1.21.1 {
     public DownscaleFilter getDownscaleFilter() {
         return downscaleFilter == null ? DownscaleFilter.AUTO : downscaleFilter;
     }
 
-    //?}
-
-    //? >=1.21.11 || 1.20.1 || 1.21.1 {
     public SharpeningMode getSharpeningMode() {
         return sharpeningMode == null ? SharpeningMode.OFF : sharpeningMode;
     }
 
-    // TODO: Simplify this?
-    // The stored strength is canonicalized to the 5% presets the renderer
+    // The stored strength is canonicalised to the 5% presets the renderer
     // and the cached sharpening pipelines use, at every write path: config
     // load (validatePostLoad), save, and the Sodium slider binding. 0 means
-    // the pass is skipped entirely (RCAS's fast normalization is not an
+    // the pass is skipped entirely (RCAS's fast normalisation is not an
     // exact passthrough, so the bypass must happen on the CPU side).
     public static int normalizeSharpeningStrength(int strength) {
         return Math.max(0, Math.min(20, Math.round(strength / 5f))) * 5;
@@ -238,5 +210,5 @@ public class RenderScaleConfig implements ConfigData {
     public float getSharpeningBlend() {
         return normalizeSharpeningStrength(sharpeningStrength) / 100.0f;
     }
-    //?}
+
 }
