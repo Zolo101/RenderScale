@@ -6,11 +6,12 @@ import com.mojang.blaze3d.pipeline.MainTarget;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 
 //? >= 1.21.5 {
-//? >=26.3 {
+//? >=26.3
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
-//?} else
-//import com.mojang.blaze3d.pipeline.RenderPipeline;
+//? >=26.3 && <26.4 {
+/*import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+*///?} else
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 
 //? >=1.21.5 && <26.1
 //import com.mojang.blaze3d.platform.DepthTestFunction;
@@ -51,7 +52,11 @@ import com.mojang.renderpearl.api.textures.FilterMode;
 /*import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.textures.FilterMode;
 *///?}
-import net.minecraft.client.renderer.RenderPipelines;
+//? >=26.4 {
+import net.minecraft.client.renderer.RenderPassLayouts;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
+//?} else
+//import net.minecraft.client.renderer.RenderPipelines;
 //?}
 
 //? > 1.21.1
@@ -164,10 +169,14 @@ public class RenderScale {
         var easu = createFsrPipeline("easu", extension);
         var rcas = createFsrPipeline("rcas", extension);
         try {
-            //? >=26.3 {
-            boolean valid = RenderSystem.getCompiledPipelineNullable(easu) != null
+            //? >=26.4 {
+            var subpass = RenderPassLayouts.COLOR_ONLY.subpass(0);
+            boolean valid = RenderSystem.getCompiledPipelineNullable(easu, subpass) != null
+                    && RenderSystem.getCompiledPipelineNullable(rcas, subpass) != null;
+            //?} else if >=26.3 {
+            /*boolean valid = RenderSystem.getCompiledPipelineNullable(easu) != null
                     && RenderSystem.getCompiledPipelineNullable(rcas) != null;
-            //?} else {
+            *///?} else {
             /*boolean valid = device.precompilePipeline(easu).isValid()
                     && device.precompilePipeline(rcas).isValid();
             *///?}
@@ -205,9 +214,11 @@ public class RenderScale {
         *///?} else
         //return RenderPipeline.builder().withUniform("RenderScaleOutputSize", com.mojang.blaze3d.shaders.UniformType.VEC2)
             .withLocation(Identifier.fromNamespaceAndPath("renderscale", location))
-            //? >=1.21.9 {
-            .withVertexShader("core/screenquad")
-            //?} else
+            //? >=26.4 {
+            .withVertexShader("core/screentriangle")
+            //?} else if >=1.21.9 {
+            /*.withVertexShader("core/screenquad")
+            *///?} else
             //.withVertexShader("core/blit_screen")
             .withFragmentShader(Identifier.fromNamespaceAndPath("renderscale", fragment))
             //? <= 26.1 {
@@ -662,21 +673,24 @@ public class RenderScale {
     }
     *///?}
 
-    //? <1.21.11 {
-    /*public void closeFullscreenResources() {
+    public void closeFullscreenResources() {
+        if (renderTarget != null && renderTarget != clientRenderTarget) {
+            renderTarget.destroyBuffers();
+        }
+        renderTarget = null;
         if (intermediateTarget != null) {
             intermediateTarget.destroyBuffers();
             intermediateTarget = null;
         }
-        //? >=1.21.6 {
-        if (fullscreenGlobals != null) {
+        //? >=1.21.6 && <1.21.11 {
+        /*if (fullscreenGlobals != null) {
             fullscreenGlobals.close();
             fullscreenGlobals = null;
         }
-        //?}
+        *///?}
+        clientRenderTarget = null;
         fsrDevice = null;
     }
-    *///?}
 
     private void fullscreenPass(String name, RenderPipeline pipeline, RenderTarget output, RenderTarget input, FilterMode filter) {
         //? >=1.21.6 && <1.21.11
@@ -687,9 +701,13 @@ public class RenderScale {
         /*FilterMode previousFilter = input.filterMode;
         input.setFilterMode(filter);
         *///?}
-        //? >=1.21.6 {
-        try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> name, output.getColorTextureView(), /*? > 26.1 {*/ Optional /*?} else {*/ /*OptionalInt *//*?}*/.empty())) {
-        //?} else
+        //? >=26.4 {
+        try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> name, RenderPassLayouts.COLOR_ONLY, output.getColorTextureView(), Optional.empty())) {
+        //?} else if >=26.2 {
+        /*try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> name, output.getColorTextureView(), Optional.empty())) {
+        *///?} else if >=1.21.6 {
+        /*try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> name, output.getColorTextureView(), OptionalInt.empty())) {
+        *///?} else
         //try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(output.getColorTexture(), OptionalInt.empty())) {
             setPipeline(renderPass, pipeline);
             //? >=1.21.11 {
@@ -722,9 +740,11 @@ public class RenderScale {
     }
 
     private static void setPipeline(RenderPass renderPass, RenderPipeline pipeline) {
-        //? >=26.3 {
-        renderPass.setPipeline(RenderSystem.getCompiledPipeline(pipeline));
-        //?} else
+        //? >=26.4 {
+        renderPass.setPipeline(RenderSystem.getCompiledPipeline(pipeline, renderPass.activeSubpass()));
+        //?} else if >=26.3 {
+        /*renderPass.setPipeline(RenderSystem.getCompiledPipeline(pipeline));
+        *///?} else
         //renderPass.setPipeline(pipeline);
     }
     //?}

@@ -2,19 +2,26 @@
 package dev.zelo.renderscale.gametest;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.renderpearl.backend.opengl.GlStateManager;
+//? <26.4 {
+/*import com.mojang.renderpearl.backend.opengl.GlStateManager;
 import com.mojang.renderpearl.backend.opengl.GlTexture;
+*///?}
 import dev.zelo.renderscale.Constants;
 import dev.zelo.renderscale.RenderScale;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.irisshaders.iris.Iris;
-import net.irisshaders.iris.gl.framebuffer.GlFramebuffer;
+//? >=26.4 {
+import net.irisshaders.iris.targets.RenderFramebuffer;
+//?} else
+//import net.irisshaders.iris.gl.framebuffer.GlFramebuffer;
 import net.irisshaders.iris.pipeline.IrisRenderingPipeline;
 import net.irisshaders.iris.targets.Blaze3dRenderTargetExt;
 import net.irisshaders.iris.targets.RenderTargets;
-import org.lwjgl.opengl.GL11C;
+//? <26.4 {
+/*import org.lwjgl.opengl.GL11C;
 import org.lwjgl.opengl.GL30C;
+*///?}
 
 // Opt in with -Drenderscale.shaderCompatibilityTest=true and Iris plus a
 // configured shaderpack in a disposable client-gametest directory.
@@ -113,7 +120,15 @@ final class IrisShaderCompatibilityTest {
                 }
                 field = targets.getClass().getDeclaredField("depthSourceFb");
                 field.setAccessible(true);
-                GlFramebuffer source = (GlFramebuffer) field.get(targets);
+                //? >=26.4 {
+                RenderFramebuffer source = (RenderFramebuffer) field.get(targets);
+                if (!source.hasDepthAttachment()
+                        || source.getDepthView().texture() != renderer.renderTarget.getDepthTexture()) {
+                    throw new AssertionError("Iris framebuffer uses the wrong depth attachment: " + checkpoint);
+                }
+                source.validateAttachments();
+                //?} else {
+                /*GlFramebuffer source = (GlFramebuffer) field.get(targets);
                 int previous = GL11C.glGetInteger(GL30C.GL_READ_FRAMEBUFFER_BINDING);
                 try {
                     source.bindAsReadBuffer();
@@ -129,6 +144,7 @@ final class IrisShaderCompatibilityTest {
                 } finally {
                     GlStateManager._glBindFramebuffer(GL30C.GL_READ_FRAMEBUFFER, previous);
                 }
+                *///?}
                 Constants.LOG.info("Iris depth attachment passed: {}", checkpoint);
             } catch (ReflectiveOperationException exception) {
                 throw new AssertionError("Could not inspect Iris depth attachments", exception);

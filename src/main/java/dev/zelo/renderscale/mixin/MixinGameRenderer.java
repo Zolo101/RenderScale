@@ -42,12 +42,12 @@ public abstract class MixinGameRenderer {
     }
     *///?}
 
-    //? >=1.21.5 && <1.21.11 {
-    /*@Inject(method = "close", at = @At("HEAD"))
+    //? >=1.21.5 {
+    @Inject(method = "close", at = @At("HEAD"))
     private void renderScale$closeFullscreenResources(CallbackInfo callbackInfo) {
         if (RenderScale.getInstance() != null) RenderScale.getInstance().closeFullscreenResources();
     }
-    *///?}
+    //?}
 
     @Inject(method = "render", at = @At("HEAD"))
     private void renderScale$updateDynamicScale(CallbackInfo callbackInfo) {

@@ -41,8 +41,9 @@ stonecutter {
         match("26.1", "fabric", "neoforge") // and 26.1.1, 26.1.2
         match("26.2", "fabric", "neoforge")
         match("26.3", "fabric", "neoforge")
+        match("26.4", "fabric", "neoforge")
 
         // latest fabric version always
-        vcsVersion = "26.3-fabric"
+        vcsVersion = "26.4-fabric"
     }
 }

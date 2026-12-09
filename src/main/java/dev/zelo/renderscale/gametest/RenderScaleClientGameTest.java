@@ -72,7 +72,13 @@ public class RenderScaleClientGameTest implements FabricClientGameTest {
         int oldWidth = context.computeOnClient(client -> client.getWindow().getScreenWidth());
         int oldHeight = context.computeOnClient(client -> client.getWindow().getScreenHeight());
         try {
-            context.runOnClient(client -> client.getWindow().setWindowed(960, 540));
+            context.runOnClient(client -> {
+                client.getWindow().setWindowed(960, 540);
+                // Fabric's client gametest suppresses SDL events, so Vulkan swapchain
+                // reconfiguration would not otherwise trigger after setWindowed().
+                //? >=26.4
+                client.invalidateSurfaceConfiguration();
+            });
             context.waitFor(client -> client.getWindow().getScreenWidth() == 960
                     && client.getWindow().getScreenHeight() == 540);
             setRenderScale(context, 1.0f);
@@ -89,7 +95,11 @@ public class RenderScaleClientGameTest implements FabricClientGameTest {
             });
             ScreenshotVerifier.verifyScaling(nativeShot, context.takeScreenshot("renderscale_resized"));
         } finally {
-            context.runOnClient(client -> client.getWindow().setWindowed(oldWidth, oldHeight));
+            context.runOnClient(client -> {
+                client.getWindow().setWindowed(oldWidth, oldHeight);
+                //? >=26.4
+                client.invalidateSurfaceConfiguration();
+            });
             setRenderScale(context, 1.0f);
         }
     }
@@ -108,10 +118,14 @@ public class RenderScaleClientGameTest implements FabricClientGameTest {
 
             context.runOnClient(client -> {
                 // Fail the test directly if ShaderC cannot compile either FSR pass.
-                //? >=26.3 {
-                com.mojang.blaze3d.systems.RenderSystem.getCompiledPipeline(RenderScale.FSR_EASU_PIPELINE);
+                //? >=26.4 {
+                var subpass = net.minecraft.client.renderer.RenderPassLayouts.COLOR_ONLY.subpass(0);
+                com.mojang.blaze3d.systems.RenderSystem.getCompiledPipeline(RenderScale.FSR_EASU_PIPELINE, subpass);
+                com.mojang.blaze3d.systems.RenderSystem.getCompiledPipeline(RenderScale.FSR_RCAS_PIPELINE, subpass);
+                //?} else if >=26.3 {
+                /*com.mojang.blaze3d.systems.RenderSystem.getCompiledPipeline(RenderScale.FSR_EASU_PIPELINE);
                 com.mojang.blaze3d.systems.RenderSystem.getCompiledPipeline(RenderScale.FSR_RCAS_PIPELINE);
-                //?} else {
+                *///?} else {
                 /*var device = com.mojang.blaze3d.systems.RenderSystem.getDevice();
                 if (!device.precompilePipeline(RenderScale.FSR_EASU_PIPELINE).isValid()
                         || !device.precompilePipeline(RenderScale.FSR_RCAS_PIPELINE).isValid()) {
