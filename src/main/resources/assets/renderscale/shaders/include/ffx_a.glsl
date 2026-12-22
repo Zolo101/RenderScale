@@ -615,8 +615,10 @@
  #define AU3_AF3(x) floatBitsToUint(AF3(x))
  #define AU4_AF4(x) floatBitsToUint(AF4(x))
 //------------------------------------------------------------------------------------------------------------------------------
+ #if __VERSION__ >= 420
  AU1 AU1_AH1_AF1_x(AF1 a){return packHalf2x16(AF2(a,0.0));}
  #define AU1_AH1_AF1(a) AU1_AH1_AF1_x(AF1(a))
+ #endif
 //------------------------------------------------------------------------------------------------------------------------------
  #define AU1_AH2_AF2 packHalf2x16
  #define AU1_AW2Unorm_AF2 packUnorm2x16
