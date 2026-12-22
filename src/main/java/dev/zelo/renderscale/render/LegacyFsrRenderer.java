@@ -141,7 +141,9 @@ public final class LegacyFsrRenderer implements AutoCloseable {
         String source = read("core/" + name + (half ? "_fp16" : "") + ".fsh");
         int firstLine = source.indexOf('\n');
         String header = half ? "#version 450\n#define RENDERSCALE_FP16 " + fp16Extension + "\n"
-                : fsr ? "#version 420\n" : "#version 330\n";
+                // Apple exposes GL 4.1 without the half packing builtins of GLSL 4.20.
+                : !fsr ? "#version 330\n"
+                : GL.getCapabilities().OpenGL42 ? "#version 420\n" : "#version 410 core\n";
         if (sharpen) header += "#define RENDERSCALE_SHARPNESS SharpeningStrength\n";
         if (denoise) header += "#define FSR_RCAS_DENOISE\n";
         source = header + source.substring(firstLine + 1);

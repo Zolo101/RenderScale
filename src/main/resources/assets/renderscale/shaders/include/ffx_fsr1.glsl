@@ -659,6 +659,9 @@ A_STATIC void FsrEasuConOffset(
 //                                                      CONSTANT SETUP
 //==============================================================================================================================
 // Call to setup required constant values (works on CPU or GPU).
+// The FP32 shader builds con.x directly in fsr_rcas.glsl. This unused
+// setup helper also packs con.y for FP16, which requires GLSL 4.20.
+#if !defined(A_GLSL) || __VERSION__ >= 420
 A_STATIC void FsrRcasCon(
 outAU4 con,
 // The scale is {0.0 := maximum, to N>0, where N is the number of stops (halving) of the reduction of sharpness}.
@@ -670,6 +673,7 @@ AF1 sharpness){
  con[1]=AU1_AH2_AF2(hSharp);
  con[2]=0;
  con[3]=0;}
+#endif
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //_____________________________________________________________/\_______________________________________________________________
